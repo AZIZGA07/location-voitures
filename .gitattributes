@@ -1,0 +1,4 @@
+# Fins de ligne Linux dans le depot : les scripts tournent dans des conteneurs Linux
+* text=auto eol=lf
+*.jpg binary
+*.png binary

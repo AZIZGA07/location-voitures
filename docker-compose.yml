@@ -1,0 +1,140 @@
+# Lance toute l'application en local :  docker compose up -d --build
+# L'arrete (les donnees restent)     :  docker compose down
+# Les secrets viennent du fichier .env (voir .env.example)
+name: location-voitures
+
+# Blocs reutilises par plusieurs services
+x-java: &java
+  restart: on-failure
+  mem_limit: 512m
+
+x-check: &check
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 30s
+
+x-eureka: &eureka
+  EUREKA_URL: http://discovery-service:8761/eureka/
+
+x-db: &db
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_USERNAME: root
+  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+# Un service avec base attend MySQL et Eureka
+x-apres-db: &apres-db
+  mysql:
+    condition: service_healthy
+  discovery-service:
+    condition: service_healthy
+
+x-apres-eureka: &apres-eureka
+  discovery-service:
+    condition: service_healthy
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD manquant dans .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+
+  discovery-service:
+    <<: *java
+    build: ./discovery-service
+    ports: ["127.0.0.1:8761:8761"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8761/actuator/health/readiness"]
+
+  gateway-service:
+    <<: *java
+    build: ./gateway-service
+    ports: ["127.0.0.1:8887:8887"]
+    depends_on: *apres-eureka
+    environment:
+      <<: *eureka
+      EUREKA_HOSTNAME: gateway-service
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8887/actuator/health/readiness"]
+
+  auth-service:
+    <<: *java
+    build: ./auth-service
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on: *apres-db
+    environment:
+      <<: [*eureka, *db]
+      EUREKA_HOSTNAME: auth-service
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:?SEED_USER_PASSWORD manquant dans .env}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD manquant dans .env}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8083/actuator/health/readiness"]
+
+  vehicule-service:
+    <<: *java
+    build: ./vehicule-service
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on: *apres-db
+    environment:
+      <<: [*eureka, *db]
+      EUREKA_HOSTNAME: vehicule-service
+      JWT_SECRET: ${JWT_SECRET}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8081/actuator/health/readiness"]
+
+  reservation-service:
+    <<: *java
+    build: ./reservation-service
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on: *apres-db
+    environment:
+      <<: [*eureka, *db]
+      EUREKA_HOSTNAME: reservation-service
+      JWT_SECRET: ${JWT_SECRET}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8082/actuator/health/readiness"]
+
+  agent-service:
+    <<: *java
+    build: ./agent-service
+    ports: ["127.0.0.1:8084:8084"]
+    depends_on: *apres-eureka
+    environment:
+      <<: *eureka
+      EUREKA_HOSTNAME: agent-service
+      JWT_SECRET: ${JWT_SECRET}
+      # Sans vraie cle le service demarre, mais le chat repond par une erreur
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-cle-absente}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8084/actuator/health/readiness"]
+
+  frontend:
+    build: ./frontend
+    restart: on-failure
+    mem_limit: 128m
+    ports: ["127.0.0.1:4200:4200"]
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    environment:
+      # Adresse vue par le NAVIGATEUR (sur le PC), pas par le conteneur
+      GATEWAY_URL: ${GATEWAY_URL:-http://localhost:8887}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4200/health"]
+
+volumes:
+  mysql-data:

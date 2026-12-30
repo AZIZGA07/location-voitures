@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Location de voitures</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+    <strong class="marque">Location de voitures</strong>
+    <nav id="navigation" aria-label="Pages"></nav>
+    <div id="compte" class="compte"></div>
+</header>
+
+<main id="contenu"></main>
+
+<div id="notification" class="notification" role="status" aria-live="polite" hidden></div>
+
+<!-- Connexion et inscription -->
+<dialog id="dialogue-compte">
+    <form id="formulaire-compte">
+        <h2 id="titre-compte">Se connecter</h2>
+        <label>Nom d'utilisateur <input name="username" required maxlength="50" autocomplete="username"></label>
+        <label id="champ-email">Email <input name="email" type="email" autocomplete="email"></label>
+        <label>Mot de passe <input name="password" type="password" required maxlength="50"></label>
+        <p class="erreur" role="alert"></p>
+        <div class="actions">
+            <button type="submit" class="principal" id="valider-compte">Se connecter</button>
+            <button type="button" data-fermer>Fermer</button>
+        </div>
+        <button type="button" class="lien" id="basculer-compte"></button>
+    </form>
+</dialog>
+
+<!-- Dates d'une reservation -->
+<dialog id="dialogue-dates">
+    <div id="scene-dates" class="scene"></div>
+    <form id="formulaire-dates">
+        <h2 id="titre-dates"></h2>
+        <div class="deux">
+            <label>Départ <input name="debut" type="date" required></label>
+            <label>Retour <input name="fin" type="date" required></label>
+        </div>
+        <div id="total-dates" class="total" aria-live="polite"></div>
+        <p class="erreur" role="alert"></p>
+        <div class="actions">
+            <button type="submit" class="principal" id="valider-dates"></button>
+            <button type="button" data-fermer>Fermer</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Ajout et modification d'une voiture (ADMIN) -->
+<dialog id="dialogue-voiture">
+    <form id="formulaire-voiture">
+        <h2 id="titre-voiture"></h2>
+        <label>Marque <input name="marque" required></label>
+        <label>Modèle <input name="modele" required></label>
+        <label>Immatriculation <input name="immatriculation" required placeholder="210 TU 1001"></label>
+        <label>Catégorie <select name="categorieId" required></select></label>
+        <label>Prix par jour (DT) <input name="prixParJour" type="number" min="1" step="any" required></label>
+        <label class="case"><input name="disponible" type="checkbox"> Disponible à la location</label>
+        <p class="erreur" role="alert"></p>
+        <div class="actions">
+            <button type="submit" class="principal">Enregistrer</button>
+            <button type="button" data-fermer>Fermer</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
