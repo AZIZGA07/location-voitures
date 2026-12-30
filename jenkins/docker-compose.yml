@@ -1,0 +1,18 @@
+# Jenkins en local, puis http://localhost:8090  (8080 est souvent deja pris, par Oracle par exemple)
+#   docker compose -f jenkins/docker-compose.yml up -d --build
+name: jenkins
+
+services:
+  jenkins:
+    build: .
+    image: location-voitures/jenkins:local
+    ports: ["127.0.0.1:8090:8080"]
+    # Acces au Docker du PC pour construire les images.
+    # Attention : cela donne a Jenkins les pleins pouvoirs sur Docker (acceptable en local seulement)
+    group_add: ["0"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins-home:
