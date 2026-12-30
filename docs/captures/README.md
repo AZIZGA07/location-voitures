@@ -20,6 +20,7 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | `03-01-jenkins-pipeline-etapes.jpg` | Pipeline Jenkins #1 réussi : Checkout, Version, Build, Scan Trivy (Push ECR ignoré) |
 | `03-02-jenkins-build-artefacts.jpg` | Build #1 : les 7 rapports Trivy archivés et le commit construit |
 | `03-03-trivy-rapport-frontend.jpg` | Rapport Trivy du frontend : 0 faille critique (image recadrée) |
+| `03-04-github-depot.jpg` | Le dépôt GitHub : dossiers du projet et dernier commit (image recadrée) |
 
 ## Étape 4 : Kubernetes en local
 
@@ -27,6 +28,12 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 |---|---|
 | `04-01-kubernetes-app-ingress.jpg` | L'application servie par Kubernetes via l'Ingress (http://localhost) |
 | `04-02-kubectl-pods.txt` | Sortie de `kubectl get pods,svc,ingress` : tous les pods Running |
+
+## Étape 5 : Helm
+
+| Fichier | Ce qu'on voit |
+|---|---|
+| `05-01-helm-upgrade-rollback.txt` | `helm list`, upgrade (2 replicas), rollback, historique des révisions et pods |
 
 ## Étape 6 : AWS
 
@@ -36,7 +43,6 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 
 ## À prendre aux étapes suivantes
 
-- Le dépôt GitHub
 - Pipeline Jenkins avec l'étape Push ECR exécutée
 - Images dans Amazon ECR, cluster EKS, Load Balancer (console AWS)
 - Application déployée sur EKS

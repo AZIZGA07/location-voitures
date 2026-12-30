@@ -1,0 +1,40 @@
+﻿PS> helm list -n location-voitures
+NAME             	NAMESPACE        	REVISION	UPDATED                              	STATUS  	CHART                  	APP VERSION
+location-voitures	location-voitures	1       	2026-12-30 23:54:55.1595828 +0100 CET	deployed	location-voitures-0.1.0	1.0.0      
+
+PS> helm upgrade location-voitures helm/location-voitures -n location-voitures --set frontend.replicas=2 --wait
+Release "location-voitures" has been upgraded. Happy Helming!
+STATUS: deployed
+REVISION: 2
+
+PS> kubectl get pods -n location-voitures -l app=frontend
+NAME                        READY   STATUS    RESTARTS   AGE
+frontend-6bf7bdd596-56jhm   1/1     Running   0          70s
+frontend-6bf7bdd596-hqkpl   1/1     Running   0          1s
+
+PS> helm rollback location-voitures 1 -n location-voitures --wait
+Rollback was a success! Happy Helming!
+
+PS> kubectl get pods -n location-voitures -l app=frontend
+NAME                        READY   STATUS        RESTARTS   AGE
+frontend-6bf7bdd596-56jhm   1/1     Running       0          91s
+frontend-6bf7bdd596-hqkpl   1/1     Terminating   0          22s
+
+PS> helm history location-voitures -n location-voitures
+REVISION	UPDATED                 	STATUS    	CHART                  	APP VERSION	DESCRIPTION     
+1       	Wed Dec 30 23:54:55 2026	superseded	location-voitures-0.1.0	1.0.0      	Install complete
+2       	Wed Dec 30 23:56:04 2026	superseded	location-voitures-0.1.0	1.0.0      	Upgrade complete
+3       	Wed Dec 30 23:56:05 2026	deployed  	location-voitures-0.1.0	1.0.0      	Rollback to 1   
+
+PS> kubectl get pods -n location-voitures
+NAME                                   READY   STATUS        RESTARTS   AGE
+agent-service-5d468596f9-gsl77         1/1     Running       0          91s
+auth-service-5c7b6d7f8f-9qsc5          1/1     Running       0          91s
+discovery-service-648f95b54d-748tz     1/1     Running       0          91s
+frontend-6bf7bdd596-56jhm              1/1     Running       0          91s
+frontend-6bf7bdd596-hqkpl              1/1     Terminating   0          22s
+gateway-service-6cc4d847d7-2lkmc       1/1     Running       0          91s
+mysql-0                                1/1     Running       0          85s
+reservation-service-79b586fd97-82wkm   1/1     Running       0          91s
+vehicule-service-7cdd5b8865-xxl26      1/1     Running       0          91s
+

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: location-voitures
+description: Application de location de voitures (microservices Spring Boot, frontend, MySQL)
+type: application
+# Version du chart (a augmenter quand les templates changent)
+version: 0.1.0
+appVersion: "1.0.0"

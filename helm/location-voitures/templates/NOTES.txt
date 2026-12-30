@@ -1,0 +1,5 @@
+{{ .Release.Name }} : revision {{ .Release.Revision }} dans le namespace {{ .Release.Namespace }}
+Images : {{ .Values.image.registry }}/*:{{ .Values.image.tag }}
+
+Suivre le demarrage : kubectl get pods -n {{ .Release.Namespace }} -w
+Historique          : helm history {{ .Release.Name }} -n {{ .Release.Namespace }}

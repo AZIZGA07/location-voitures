@@ -1,0 +1,72 @@
+# Valeurs par defaut : Kubernetes en local (Docker Desktop).
+# Autre environnement = un autre fichier de valeurs par-dessus (-f values-xxx.yaml).
+
+image:
+  # Prefixe des images. Sur AWS : <compte>.dkr.ecr.us-east-1.amazonaws.com/location-voitures
+  registry: location-voitures
+  # Version deployee. Sur AWS : le hash du commit construit par Jenkins
+  tag: local
+  pullPolicy: IfNotPresent
+
+# Secret Kubernetes cree A PART, jamais dans Git (voir k8s/deployer-local.ps1)
+existingSecret: app-secrets
+
+config:
+  dbUsername: root
+  # Vide : le navigateur appelle la meme adresse que le frontend (l'Ingress)
+  gatewayUrl: ""
+  corsAllowedOrigins: "http://localhost,http://localhost:[*]"
+
+# Ressources communes aux services Java
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 512Mi }
+
+# Un bloc par microservice Java. Ajouter un service = ajouter un bloc ici.
+services:
+  discovery-service:
+    port: 8761
+    replicas: 1
+    eurekaServer: true # l'annuaire lui-meme : aucune configuration a recevoir
+  gateway-service:
+    port: 8887
+    replicas: 1
+  auth-service:
+    port: 8083
+    replicas: 1
+    database: true
+    secrets: [JWT_SECRET, SEED_USER_PASSWORD, SEED_ADMIN_PASSWORD]
+  vehicule-service:
+    port: 8081
+    replicas: 1
+    database: true
+    secrets: [JWT_SECRET]
+  reservation-service:
+    port: 8082
+    replicas: 1
+    database: true
+    secrets: [JWT_SECRET]
+  agent-service:
+    port: 8084
+    replicas: 1
+    secrets: [JWT_SECRET, GEMINI_API_KEY]
+
+frontend:
+  port: 4200
+  replicas: 1
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+mysql:
+  image: mysql:8.4
+  storage: 2Gi
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 768Mi }
+
+ingress:
+  enabled: true
+  className: traefik
+  # Ces chemins (l'API) vont a la gateway, tout le reste va au frontend
+  apiPaths: [/auth-service, /vehicule-service, /reservation-service, /agent-service]

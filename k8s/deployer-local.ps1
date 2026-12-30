@@ -1,6 +1,8 @@
 # Deploie toute l'application sur le Kubernetes de Docker Desktop.
-#   powershell -ExecutionPolicy Bypass -File k8s\deployer-local.ps1
+#   powershell -ExecutionPolicy Bypass -File k8s\deployer-local.ps1         (manifests de k8s/)
+#   powershell -ExecutionPolicy Bypass -File k8s\deployer-local.ps1 -Helm   (chart de helm/)
 # Les secrets sont lus dans le fichier .env (jamais ecrits dans Git).
+param([switch]$Helm)
 $ErrorActionPreference = 'Stop'
 $racine = Split-Path $PSScriptRoot -Parent
 
@@ -33,7 +35,13 @@ try {
 
 # 3. Ingress controller puis application
 kubectl apply -f "$PSScriptRoot\ingress-controller\traefik.yaml"
-kubectl apply -f $PSScriptRoot
+if ($Helm) {
+    # take-ownership + force-conflicts : Helm reprend les objets deja crees par kubectl apply
+    helm upgrade --install location-voitures "$racine\helm\location-voitures" -n location-voitures --take-ownership --force-conflicts --wait --timeout 10m
+    if ($LASTEXITCODE) { throw "helm en echec" }
+} else {
+    kubectl apply -f $PSScriptRoot
+}
 
 Write-Host "`nSuivre le demarrage : kubectl get pods -n location-voitures -w"
 Write-Host "Application : http://localhost"

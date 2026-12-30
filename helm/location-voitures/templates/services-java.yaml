@@ -1,0 +1,84 @@
+# Un seul modele pour les 6 microservices Java : la boucle lit la liste "services" de values.yaml
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "app.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - port: {{ $svc.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "app.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+      {{- if not $svc.eurekaServer }}
+      annotations:
+        # Si la configuration change, l'empreinte change et les pods sont redemarres
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") $ | sha256sum }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      {{- if $svc.database }}
+      initContainers:
+        - name: attendre-mysql
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z mysql 3306; do sleep 3; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ $svc.port }}
+          {{- if not $svc.eurekaServer }}
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - name: EUREKA_HOSTNAME
+              value: {{ $name }}
+            {{- if $svc.database }}
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $.Values.existingSecret }}, key: MYSQL_ROOT_PASSWORD } }
+            {{- end }}
+            {{- range $svc.secrets }}
+            - name: {{ . }}
+              valueFrom: { secretKeyRef: { name: {{ $.Values.existingSecret }}, key: {{ . }} } }
+            {{- end }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: {{ $svc.port }} }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: {{ $svc.port }} }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: {{ $svc.port }} }
+            periodSeconds: 5
+          resources: {{- toYaml $.Values.resources | nindent 12 }}
+{{- end }}
