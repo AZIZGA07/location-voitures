@@ -5,3 +5,4 @@ target/
 
 # Secrets : jamais dans Git
 .env
+.env.aws

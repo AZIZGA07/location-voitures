@@ -61,6 +61,10 @@ frontend:
 mysql:
   image: mysql:8.4
   storage: 2Gi
+  # false = sans volume (si le cluster ne sait pas creer de disque)
+  persistence: true
+  # vide = la classe de stockage par defaut du cluster
+  storageClass: ""
   resources:
     requests: { cpu: 100m, memory: 384Mi }
     limits: { memory: 768Mi }

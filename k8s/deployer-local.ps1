@@ -11,10 +11,13 @@ $contexte = kubectl config current-context
 if ($contexte -ne 'docker-desktop') { throw "Contexte '$contexte' : ce script est reserve a docker-desktop." }
 
 # 1. Images
-$services = 'discovery-service', 'gateway-service', 'auth-service', 'vehicule-service', 'reservation-service', 'agent-service', 'frontend'
+# Avec -Helm : un tag different a chaque deploiement, sinon le noeud Kubernetes
+# garde en cache l'ancienne image et le nouveau code n'est jamais lance.
+$tag = if ($Helm) { "local-$(Get-Date -Format 'yyyyMMdd-HHmmss')" } else { 'local' }
+$services ='discovery-service', 'gateway-service', 'auth-service', 'vehicule-service', 'reservation-service', 'agent-service', 'frontend'
 foreach ($s in $services) {
     Write-Host "== build $s"
-    docker build -q -t "location-voitures/${s}:local" "$racine\$s"
+    docker build -q -t "location-voitures/${s}:$tag" "$racine\$s"
     if ($LASTEXITCODE) { throw "build $s en echec" }
 }
 
@@ -37,7 +40,7 @@ try {
 kubectl apply -f "$PSScriptRoot\ingress-controller\traefik.yaml"
 if ($Helm) {
     # take-ownership + force-conflicts : Helm reprend les objets deja crees par kubectl apply
-    helm upgrade --install location-voitures "$racine\helm\location-voitures" -n location-voitures --take-ownership --force-conflicts --wait --timeout 10m
+    helm upgrade --install location-voitures "$racine\helm\location-voitures" -n location-voitures --set-string "image.tag=$tag" --take-ownership --force-conflicts --wait --timeout 10m
     if ($LASTEXITCODE) { throw "helm en echec" }
 } else {
     kubectl apply -f $PSScriptRoot

@@ -1,0 +1,28 @@
+# Modele de cluster EKS pour AWS Academy. Les __MOTS__ sont remplaces par creer-cluster.ps1.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: __NOM__
+  region: __REGION__
+  version: "__VERSION__"
+
+# AWS Academy interdit de creer des roles : on utilise ceux du lab
+iam:
+  serviceRoleARN: __ROLE_CLUSTER__
+
+# VPC cree par eksctl, sans NAT Gateway (payante) : les noeuds sont dans les sous-reseaux publics
+vpc:
+  nat:
+    gateway: Disable
+
+managedNodeGroups:
+  - name: noeuds
+    instanceType: t3.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 30
+    privateNetworking: false
+    iam:
+      instanceRoleARN: __ROLE_NOEUD__
