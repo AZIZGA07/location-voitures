@@ -13,10 +13,31 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | `02-05-eureka-services.jpg` | Eureka : les services enregistrés |
 | `02-06-swagger-vehicules.jpg` | Swagger : API du service véhicules |
 
+## Étape 3 : Git, Jenkins et Trivy
+
+| Fichier | Ce qu'on voit |
+|---|---|
+| `03-01-jenkins-pipeline-etapes.jpg` | Pipeline Jenkins #1 réussi : Checkout, Version, Build, Scan Trivy (Push ECR ignoré) |
+| `03-02-jenkins-build-artefacts.jpg` | Build #1 : les 7 rapports Trivy archivés et le commit construit |
+| `03-03-trivy-rapport-frontend.jpg` | Rapport Trivy du frontend : 0 faille critique (image recadrée) |
+
+## Étape 4 : Kubernetes en local
+
+| Fichier | Ce qu'on voit |
+|---|---|
+| `04-01-kubernetes-app-ingress.jpg` | L'application servie par Kubernetes via l'Ingress (http://localhost) |
+| `04-02-kubectl-pods.txt` | Sortie de `kubectl get pods,svc,ingress` : tous les pods Running |
+
+## Étape 6 : AWS
+
+| Fichier | Ce qu'on voit |
+|---|---|
+| `06-01-aws-iam-roles-lab.jpg` | Console IAM : les rôles fournis par le Learner Lab (LabEksClusterRole, LabEksNodeRole, LabRole) |
+
 ## À prendre aux étapes suivantes
 
-- Pipeline Jenkins (étapes Build, Trivy, Push)
-- Rapport Trivy
+- Le dépôt GitHub
+- Pipeline Jenkins avec l'étape Push ECR exécutée
 - Images dans Amazon ECR, cluster EKS, Load Balancer (console AWS)
 - Application déployée sur EKS
 - ArgoCD

@@ -1,0 +1,53 @@
+# Interface web
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: location-voitures
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 4200
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: location-voitures
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: frontend
+          image: location-voitures/frontend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4200
+          env:
+            - name: GATEWAY_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: GATEWAY_URL } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          livenessProbe:
+            httpGet: { path: /health, port: 4200 }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 4200 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 128Mi }

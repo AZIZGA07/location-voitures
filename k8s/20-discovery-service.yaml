@@ -1,0 +1,57 @@
+# Eureka : l'annuaire des services
+apiVersion: v1
+kind: Service
+metadata:
+  name: discovery-service
+  namespace: location-voitures
+spec:
+  selector:
+    app: discovery-service
+  ports:
+    - port: 8761
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery-service
+  namespace: location-voitures
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: discovery-service
+  template:
+    metadata:
+      labels:
+        app: discovery-service
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: discovery-service
+          image: location-voitures/discovery-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8761
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          # startup : laisse le temps a Spring de demarrer
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8761 }
+            periodSeconds: 5
+            failureThreshold: 60
+          # liveness : redemarre le conteneur s'il est bloque
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8761 }
+            periodSeconds: 10
+          # readiness : n'envoie du trafic que s'il est pret
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8761 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }

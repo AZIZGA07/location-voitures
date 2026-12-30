@@ -1,0 +1,59 @@
+# Gateway : point d'entree unique de l'API
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-service
+  namespace: location-voitures
+spec:
+  selector:
+    app: gateway-service
+  ports:
+    - port: 8887
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-service
+  namespace: location-voitures
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway-service
+  template:
+    metadata:
+      labels:
+        app: gateway-service
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: gateway-service
+          image: location-voitures/gateway-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8887
+          envFrom:
+            - configMapRef: { name: app-config }
+          env:
+            - name: EUREKA_HOSTNAME
+              value: gateway-service
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8887 }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8887 }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8887 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }

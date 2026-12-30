@@ -1,0 +1,14 @@
+# Configuration NON secrete, partagee par les services
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: location-voitures
+data:
+  EUREKA_URL: http://discovery-service:8761/eureka/
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_USERNAME: root
+  # Vide : le navigateur appelle la meme adresse que le frontend (l'Ingress)
+  GATEWAY_URL: ""
+  CORS_ALLOWED_ORIGINS: "http://localhost,http://localhost:[*]"

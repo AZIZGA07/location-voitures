@@ -1,0 +1,5 @@
+# Un namespace a part pour toute l'application
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: location-voitures

@@ -1,0 +1,39 @@
+# Deploie toute l'application sur le Kubernetes de Docker Desktop.
+#   powershell -ExecutionPolicy Bypass -File k8s\deployer-local.ps1
+# Les secrets sont lus dans le fichier .env (jamais ecrits dans Git).
+$ErrorActionPreference = 'Stop'
+$racine = Split-Path $PSScriptRoot -Parent
+
+# Securite : on ne deploie que sur le cluster local
+$contexte = kubectl config current-context
+if ($contexte -ne 'docker-desktop') { throw "Contexte '$contexte' : ce script est reserve a docker-desktop." }
+
+# 1. Images
+$services = 'discovery-service', 'gateway-service', 'auth-service', 'vehicule-service', 'reservation-service', 'agent-service', 'frontend'
+foreach ($s in $services) {
+    Write-Host "== build $s"
+    docker build -q -t "location-voitures/${s}:local" "$racine\$s"
+    if ($LASTEXITCODE) { throw "build $s en echec" }
+}
+
+# 2. Namespace puis Secret a partir de .env
+kubectl apply -f "$PSScriptRoot\00-namespace.yaml"
+$env_ = @{}
+Get-Content "$racine\.env" | Where-Object { $_ -match '^\s*([A-Z_]+)=(.*)$' } | ForEach-Object { $env_[$Matches[1]] = $Matches[2] }
+if (-not $env_['GEMINI_API_KEY']) { $env_['GEMINI_API_KEY'] = 'cle-absente' }
+$temp = New-TemporaryFile
+try {
+    'MYSQL_ROOT_PASSWORD', 'JWT_SECRET', 'SEED_USER_PASSWORD', 'SEED_ADMIN_PASSWORD', 'GEMINI_API_KEY' |
+        ForEach-Object { if (-not $env_[$_]) { throw "$_ manquant dans .env" }; "$_=$($env_[$_])" } |
+        Set-Content $temp -Encoding ascii
+    kubectl create secret generic app-secrets -n location-voitures --from-env-file=$temp --dry-run=client -o yaml | kubectl apply -f -
+} finally {
+    Remove-Item $temp
+}
+
+# 3. Ingress controller puis application
+kubectl apply -f "$PSScriptRoot\ingress-controller\traefik.yaml"
+kubectl apply -f $PSScriptRoot
+
+Write-Host "`nSuivre le demarrage : kubectl get pods -n location-voitures -w"
+Write-Host "Application : http://localhost"

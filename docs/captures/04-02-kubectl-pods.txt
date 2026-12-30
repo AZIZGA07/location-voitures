@@ -1,0 +1,32 @@
+> kubectl get pods,svc,ingress -n location-voitures
+
+NAME                                       READY   STATUS    RESTARTS   AGE
+pod/agent-service-5966cc655d-wkpx2         1/1     Running   0          5m14s
+pod/auth-service-bbf4886d6-jtks8           1/1     Running   0          5m15s
+pod/discovery-service-648f95b54d-zr7fj     1/1     Running   0          5m15s
+pod/frontend-556cfb5495-sf9k9              1/1     Running   0          5m14s
+pod/gateway-service-5d4c466b9d-bbwr2       1/1     Running   0          5m15s
+pod/mysql-0                                1/1     Running   0          2m7s
+pod/reservation-service-5d764ccbd4-6h94v   1/1     Running   0          5m15s
+pod/vehicule-service-7fd9fb5b66-882x6      1/1     Running   0          2m6s
+
+NAME                          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/agent-service         ClusterIP   10.96.235.77    <none>        8084/TCP   5m15s
+service/auth-service          ClusterIP   10.96.41.250    <none>        8083/TCP   5m15s
+service/discovery-service     ClusterIP   10.96.116.80    <none>        8761/TCP   5m15s
+service/frontend              ClusterIP   10.96.122.83    <none>        4200/TCP   5m14s
+service/gateway-service       ClusterIP   10.96.149.8     <none>        8887/TCP   5m15s
+service/mysql                 ClusterIP   None            <none>        3306/TCP   5m15s
+service/reservation-service   ClusterIP   10.96.148.251   <none>        8082/TCP   5m15s
+service/vehicule-service      ClusterIP   10.96.72.248    <none>        8081/TCP   5m15s
+
+NAME                                          CLASS     HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/location-voitures   traefik   *                 80      5m14s
+
+> kubectl get pods,svc -n traefik
+
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/traefik-959f94d6c-68kvg   1/1     Running   0          5m15s
+
+NAME              TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/traefik   LoadBalancer   10.96.48.143   172.20.0.5    80:31656/TCP   5m15s
