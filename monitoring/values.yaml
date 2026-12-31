@@ -1,0 +1,38 @@
+# Prometheus + Grafana (chart kube-prometheus-stack), reglages legers pour un petit cluster.
+alertmanager:
+  enabled: false
+
+# Composants geres par Kubernetes ou AWS, non accessibles : sinon des cibles "down"
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus-node-exporter:
+  # Docker Desktop ne permet pas ce montage
+  hostRootFsMount:
+    enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 1d
+    # lire aussi notre PodMonitor, meme sans les etiquettes du chart
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 1Gi }
+
+grafana:
+  defaultDashboardsTimezone: Africa/Tunis
+  # Mot de passe cree par installer.ps1 dans un Secret, jamais dans Git
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  resources:
+    requests: { cpu: 50m, memory: 200Mi }
+    limits: { memory: 512Mi }

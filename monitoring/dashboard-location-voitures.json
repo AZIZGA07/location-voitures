@@ -1,0 +1,65 @@
+{
+  "title": "Location de voitures",
+  "uid": "location-voitures",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Microservices en marche",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "targets": [ { "refId": "A", "expr": "count(up{namespace=\"location-voitures\"} == 1)" } ]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Requêtes par seconde (total)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 } },
+      "targets": [ { "refId": "A", "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"location-voitures\", uri!~\"/actuator.*\"}[2m]))" } ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Redémarrages des pods",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{pod}}", "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"location-voitures\"})" } ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Requêtes par seconde, par service",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "targets": [ { "refId": "A", "legendFormat": "{{app}}", "expr": "sum by (app) (rate(http_server_requests_seconds_count{namespace=\"location-voitures\", uri!~\"/actuator.*\"}[2m]))" } ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Temps de réponse moyen",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [ { "refId": "A", "legendFormat": "{{app}}", "expr": "sum by (app) (rate(http_server_requests_seconds_sum{namespace=\"location-voitures\", uri!~\"/actuator.*\"}[2m])) / sum by (app) (rate(http_server_requests_seconds_count{namespace=\"location-voitures\", uri!~\"/actuator.*\"}[2m]))" } ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Erreurs 4xx et 5xx par seconde",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "targets": [ { "refId": "A", "legendFormat": "{{app}} {{status}}", "expr": "sum by (app, status) (rate(http_server_requests_seconds_count{namespace=\"location-voitures\", status=~\"4..|5..\", uri!~\"/actuator.*\"}[2m]))" } ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Mémoire Java utilisée",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [ { "refId": "A", "legendFormat": "{{app}}", "expr": "sum by (app) (jvm_memory_used_bytes{namespace=\"location-voitures\", area=\"heap\"})" } ]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "CPU par microservice",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [ { "refId": "A", "legendFormat": "{{app}}", "expr": "sum by (app) (process_cpu_usage{namespace=\"location-voitures\"})" } ]
+    }
+  ]
+}

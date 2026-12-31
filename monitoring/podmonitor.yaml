@@ -1,0 +1,19 @@
+# Dit a Prometheus de lire /actuator/prometheus sur chaque microservice.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: location-voitures
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [location-voitures]
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [discovery-service, gateway-service, auth-service, vehicule-service, reservation-service, agent-service]
+  podTargetLabels: [app]
+  podMetricsEndpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s

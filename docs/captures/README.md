@@ -50,10 +50,10 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | `06-09-jenkins-build-2.jpg` | Build Jenkins n°2 : commit construit et rapports Trivy |
 | `06-10-jenkins-etapes-push-ecr.jpg` | Étapes du pipeline, dont le push ECR |
 | `06-11-jenkins-identifiants.jpg` | Clés AWS dans les credentials Jenkins (valeurs masquées) |
+| `06-12-suppression-ressources.txt` | Suppression de toutes les ressources payantes et vérification |
 
 ## À prendre aux étapes suivantes
 
-- Suppression des ressources AWS (sortie de `eks\supprimer.ps1`)
 - ArgoCD
 - Dashboards Grafana
 - Alerte AWS Budgets

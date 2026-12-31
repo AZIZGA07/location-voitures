@@ -1,0 +1,30 @@
+# L'application vue par ArgoCD : le chart Helm du depot GitHub est la reference.
+# Tout changement pousse sur main est applique automatiquement au cluster (GitOps).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: location-voitures
+  namespace: argocd
+  annotations:
+    # comparer avec ce que Kubernetes produirait, valeurs par defaut comprises
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/AZIZGA07/location-voitures.git
+    targetRevision: main
+    path: helm/location-voitures
+    helm:
+      releaseName: location-voitures
+      valueFiles:
+        - values.yaml
+        - values-local.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: location-voitures
+  syncPolicy:
+    automated:
+      prune: true # supprime ce qui a ete retire de Git
+      selfHeal: true # annule les modifications faites a la main dans le cluster
+    syncOptions:
+      - CreateNamespace=true

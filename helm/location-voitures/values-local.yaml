@@ -1,0 +1,8 @@
+# Valeurs de l'environnement local, lues par ArgoCD en plus de values.yaml.
+# Deployer une nouvelle version = changer le tag ici, puis commit + push.
+image:
+  # Hash du commit construit par Jenkins
+  tag: "19978a4"
+
+frontend:
+  replicas: 1
