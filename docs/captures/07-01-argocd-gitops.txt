@@ -1,0 +1,23 @@
+﻿$ git push   (commit e85830f : frontend.replicas 1 -> 2 dans values-local.yaml)
+
+$ kubectl get application -n argocd
+NAME                SYNC STATUS   HEALTH STATUS
+location-voitures   Synced        Healthy
+
+$ kubectl get pods -n location-voitures
+NAME                                   READY   STATUS    RESTARTS   AGE
+agent-service-659f45c94c-wc7nf         1/1     Running   0          6m1s
+auth-service-c9475c689-wxdcm           1/1     Running   0          6m1s
+discovery-service-6767fff9c6-qv5k6     1/1     Running   0          6m2s
+frontend-6bd9cd6f84-k5xr7              1/1     Running   0          6m1s
+frontend-6bd9cd6f84-p9fzw              1/1     Running   0          2s
+gateway-service-5d979fb44c-4n5fc       1/1     Running   0          6m2s
+mysql-0                                1/1     Running   0          6m1s
+reservation-service-6dfb76b765-hgvjk   1/1     Running   0          6m2s
+vehicule-service-cb94bcfb9-wzp85       1/1     Running   0          6m1s
+
+$ git push   (commit 4534806 : retour a 1 replica) -> ArgoCD applique : replicas frontend = 1
+
+$ kubectl scale deployment frontend -n location-voitures --replicas=3    (01:49:50, modification faite a la main)
+deployment.apps/frontend scaled
+$ kubectl get deployment frontend   (01:49:53) : replicas = 1  -> ArgoCD a remis la valeur ecrite dans Git (selfHeal)

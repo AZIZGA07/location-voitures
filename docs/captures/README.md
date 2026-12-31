@@ -51,9 +51,12 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | `06-10-jenkins-etapes-push-ecr.jpg` | Étapes du pipeline, dont le push ECR |
 | `06-11-jenkins-identifiants.jpg` | Clés AWS dans les credentials Jenkins (valeurs masquées) |
 | `06-12-suppression-ressources.txt` | Suppression de toutes les ressources payantes et vérification |
+| `07-01-argocd-gitops.txt` | GitOps : changement poussé dans Git appliqué par ArgoCD, puis auto-correction (selfHeal) |
+| `07-02-argocd-application.png` | ArgoCD : application Synced et Healthy |
+| `08-01-prometheus-cibles.png` | Prometheus : les 6 microservices UP |
+| `08-02-grafana-application.png` | Grafana : tableau de bord de l'application |
+| `08-03-grafana-cluster.png` | Grafana : ressources du cluster pour le namespace de l'application |
 
 ## À prendre aux étapes suivantes
 
-- ArgoCD
-- Dashboards Grafana
 - Alerte AWS Budgets
