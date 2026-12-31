@@ -1,0 +1,54 @@
+﻿$ eks\tester.ps1
+URL : http://a1bcaafa33edd4d5e806d1ab3fb27e4d-1076511220.us-east-1.elb.amazonaws.com
+page d'accueil (frontend) : 200   attendu 200
+catalogue public : 200, 5 voitures   attendu 200
+mauvais mot de passe : 401   attendu 401
+reservations sans jeton : 403   attendu 403
+metriques Actuator depuis Internet : 404   attendu 404
+connexion admin : 200   attendu 200
+reservation d'une Kia Picanto : 201   attendu 200 ou 201
+prix total : 180.0
+
+$ helm list -n location-voitures
+NAME             	NAMESPACE        	REVISION	UPDATED                              	STATUS  	CHART                  	APP VERSION
+location-voitures	location-voitures	1       	2026-12-31 00:56:05.8617299 +0100 CET	deployed	location-voitures-0.1.0	1.0.0      
+
+$ kubectl get pods -n location-voitures -o wide
+NAME                                   READY   STATUS    RESTARTS   AGE    IP               NODE                             NOMINATED NODE   READINESS GATES
+agent-service-5596cf997b-769lk         1/1     Running   0          2m9s   192.168.51.236   ip-192-168-55-202.ec2.internal   <none>           <none>
+auth-service-75776f9974-87777          1/1     Running   0          2m9s   192.168.20.63    ip-192-168-21-8.ec2.internal     <none>           <none>
+discovery-service-7447966d58-7pm8c     1/1     Running   0          2m9s   192.168.54.18    ip-192-168-55-202.ec2.internal   <none>           <none>
+frontend-6bf4d6d497-blxpc              1/1     Running   0          2m9s   192.168.14.110   ip-192-168-21-8.ec2.internal     <none>           <none>
+gateway-service-59fdb4bcb4-cbpr6       1/1     Running   0          2m9s   192.168.46.1     ip-192-168-55-202.ec2.internal   <none>           <none>
+mysql-0                                1/1     Running   0          2m9s   192.168.6.56     ip-192-168-21-8.ec2.internal     <none>           <none>
+reservation-service-7ff7c4f7d4-f5x7w   1/1     Running   0          2m9s   192.168.56.14    ip-192-168-55-202.ec2.internal   <none>           <none>
+vehicule-service-54d4cd977d-2fvxt      1/1     Running   0          2m9s   192.168.1.146    ip-192-168-21-8.ec2.internal     <none>           <none>
+
+$ kubectl get svc,ingress -A
+NAMESPACE           NAME                                TYPE           CLUSTER-IP       EXTERNAL-IP                                                               PORT(S)                  AGE
+default             service/kubernetes                  ClusterIP      10.100.0.1       <none>                                                                    443/TCP                  13m
+kube-system         service/eks-extension-metrics-api   ClusterIP      10.100.140.97    <none>                                                                    443/TCP                  13m
+kube-system         service/eks-telemetry-server        ClusterIP      10.100.123.188   <none>                                                                    443/TCP                  13m
+kube-system         service/kube-dns                    ClusterIP      10.100.0.10      <none>                                                                    53/UDP,53/TCP,9153/TCP   10m
+kube-system         service/metrics-server              ClusterIP      10.100.140.43    <none>                                                                    443/TCP                  5m17s
+location-voitures   service/agent-service               ClusterIP      10.100.224.231   <none>                                                                    8084/TCP                 2m12s
+location-voitures   service/auth-service                ClusterIP      10.100.104.151   <none>                                                                    8083/TCP                 2m12s
+location-voitures   service/discovery-service           ClusterIP      10.100.155.73    <none>                                                                    8761/TCP                 2m12s
+location-voitures   service/frontend                    ClusterIP      10.100.190.183   <none>                                                                    4200/TCP                 2m12s
+location-voitures   service/gateway-service             ClusterIP      10.100.156.78    <none>                                                                    8887/TCP                 2m12s
+location-voitures   service/mysql                       ClusterIP      None             <none>                                                                    3306/TCP                 2m12s
+location-voitures   service/reservation-service         ClusterIP      10.100.157.150   <none>                                                                    8082/TCP                 2m12s
+location-voitures   service/vehicule-service            ClusterIP      10.100.24.147    <none>                                                                    8081/TCP                 2m12s
+traefik             service/traefik                     LoadBalancer   10.100.121.142   a1bcaafa33edd4d5e806d1ab3fb27e4d-1076511220.us-east-1.elb.amazonaws.com   80:31829/TCP             3m58s
+
+NAMESPACE           NAME                                          CLASS     HOSTS   ADDRESS   PORTS   AGE
+location-voitures   ingress.networking.k8s.io/location-voitures   traefik   *                 80      2m12s
+
+$ aws ecr describe-repositories / images
+location-voitures/discovery-service : tag(s) 19978a4
+location-voitures/gateway-service : tag(s) 19978a4
+location-voitures/auth-service : tag(s) 19978a4
+location-voitures/vehicule-service : tag(s) 19978a4
+location-voitures/reservation-service : tag(s) 19978a4
+location-voitures/agent-service : tag(s) 19978a4
+location-voitures/frontend : tag(s) 19978a4

@@ -40,12 +40,20 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | Fichier | Ce qu'on voit |
 |---|---|
 | `06-01-aws-iam-roles-lab.jpg` | Console IAM : les rôles fournis par le Learner Lab (LabEksClusterRole, LabEksNodeRole, LabRole) |
+| `06-02-eks-cluster.txt` | Cluster EKS 1.36, groupe de 2 noeuds t3.large, pods système |
+| `06-03-eks-deploiement-tests.txt` | Tests à travers le Load Balancer (8/8), release Helm, pods, services, tags ECR |
+| `06-04-app-sur-eks.png` | L'application servie par le cluster EKS (capture via `kubectl port-forward`) |
+| `06-05-console-eks.jpg` | Console AWS : cluster actif |
+| `06-06-console-ecr.jpg` | Console AWS : les 7 dépôts ECR |
+| `06-07-console-load-balancer.jpg` | Console AWS : Load Balancer créé par le Service Traefik |
+| `06-08-console-ec2.jpg` | Console AWS : les 2 instances EC2 |
+| `06-09-jenkins-build-2.jpg` | Build Jenkins n°2 : commit construit et rapports Trivy |
+| `06-10-jenkins-etapes-push-ecr.jpg` | Étapes du pipeline, dont le push ECR |
+| `06-11-jenkins-identifiants.jpg` | Clés AWS dans les credentials Jenkins (valeurs masquées) |
 
 ## À prendre aux étapes suivantes
 
-- Pipeline Jenkins avec l'étape Push ECR exécutée
-- Images dans Amazon ECR, cluster EKS, Load Balancer (console AWS)
-- Application déployée sur EKS
+- Suppression des ressources AWS (sortie de `eks\supprimer.ps1`)
 - ArgoCD
 - Dashboards Grafana
 - Alerte AWS Budgets

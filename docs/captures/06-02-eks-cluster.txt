@@ -1,0 +1,30 @@
+﻿$ eksctl get cluster --region us-east-1
+NAME			REGION		EKSCTL CREATED
+location-voitures	us-east-1	True
+
+$ kubectl get nodes -o wide
+NAME                             STATUS   ROLES    AGE     VERSION               INTERNAL-IP      EXTERNAL-IP    OS-IMAGE                        KERNEL-VERSION                            CONTAINER-RUNTIME
+ip-192-168-21-8.ec2.internal     Ready    <none>   2m27s   v1.36.8-eks-5a71a98   192.168.21.8     35.170.81.95   Amazon Linux 2023.12.20261219   6.18.65-135.196.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown
+ip-192-168-55-202.ec2.internal   Ready    <none>   2m26s   v1.36.8-eks-5a71a98   192.168.55.202   3.95.226.74    Amazon Linux 2023.12.20261219   6.18.65-135.196.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown
+
+$ eksctl get nodegroup --cluster location-voitures --region us-east-1
+- AutoScalingGroupName: eks-noeuds-cad164ae-2553-c95e-2c41-8a1e55ebe921
+  DesiredCapacity: 2
+  InstanceType: t3.large
+  MaxSize: 3
+  MinSize: 2
+  Name: noeuds
+  StackName: eksctl-location-voitures-nodegroup-noeuds
+  Status: ACTIVE
+  Version: "1.36"
+
+$ kubectl get pods -n kube-system
+NAME                              READY   STATUS    RESTARTS   AGE
+aws-node-7mpt2                    2/2     Running   0          2m32s
+aws-node-jgwl4                    2/2     Running   0          2m33s
+coredns-6c57f695c6-b7jzt          1/1     Running   0          6m2s
+coredns-6c57f695c6-pt692          1/1     Running   0          6m2s
+kube-proxy-qcqgb                  1/1     Running   0          2m32s
+kube-proxy-snj4z                  1/1     Running   0          2m33s
+metrics-server-6c8bb65b8b-fdc4n   1/1     Running   0          45s
+metrics-server-6c8bb65b8b-shmvx   1/1     Running   0          45s

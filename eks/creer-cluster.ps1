@@ -27,8 +27,12 @@ $config = New-TemporaryFile
     Replace('__ROLE_NOEUD__', $roleNoeud) | Set-Content $config -Encoding ascii
 try {
     Write-Host "Creation du cluster $Nom (Kubernetes $Version) : environ 15 a 20 minutes..."
+    # eksctl ecrit son journal sur la sortie d'erreur : ne pas l'interpreter comme un echec
+    $ErrorActionPreference = 'Continue'
     eksctl create cluster -f "$config"
-    if ($LASTEXITCODE) { throw "eksctl en echec" }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($code) { throw "eksctl en echec" }
 } finally {
     Remove-Item $config
 }
