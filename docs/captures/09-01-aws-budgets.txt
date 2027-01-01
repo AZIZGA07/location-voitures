@@ -1,0 +1,15 @@
+﻿$ aws budgets describe-budgets
+---------------------------------------------------------
+|                    DescribeBudgets                    |
++--------------------+-------+-------+------+-----------+
+|  location-voitures |  COST |  10.0 |  USD |  MONTHLY  |
++--------------------+-------+-------+------+-----------+
+
+$ aws budgets describe-notifications-for-budget --budget-name location-voitures
+-------------------------------------
+|  DescribeNotificationsForBudget   |
++--------+----------------+---------+
+|  ACTUAL|  GREATER_THAN  |  100.0  |
++--------+----------------+---------+
+
+Destinataire : adresse e-mail de l'etudiant (non reproduite ici).

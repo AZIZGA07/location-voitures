@@ -26,26 +26,8 @@ $contexte = kubectl config current-context
 if ($contexte -notlike "*:cluster/$Nom") { throw "Contexte inattendu : $contexte" }
 
 # 3. Secrets : l'application est ouverte sur Internet, donc mots de passe forts, ranges dans .env.aws
+& "$PSScriptRoot\secrets.ps1"
 $fichier = "$racine\.env.aws"
-if (-not (Test-Path $fichier)) {
-    function New-MotDePasse([int]$longueur) {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
-        $octets = New-Object byte[] $longueur
-        (New-Object System.Security.Cryptography.RNGCryptoServiceProvider).GetBytes($octets)
-        -join ($octets | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
-    }
-    $local = @{}
-    Get-Content "$racine\.env" | Where-Object { $_ -match '^\s*([A-Z_]+)=(.*)$' } | ForEach-Object { $local[$Matches[1]] = $Matches[2] }
-    $cle = $local['GEMINI_API_KEY']; if (-not $cle) { $cle = 'cle-absente' }
-    @(
-        "MYSQL_ROOT_PASSWORD=$(New-MotDePasse 24)"
-        "JWT_SECRET=$(New-MotDePasse 48)"
-        "SEED_USER_PASSWORD=$(New-MotDePasse 16)"
-        "SEED_ADMIN_PASSWORD=$(New-MotDePasse 16)"
-        "GEMINI_API_KEY=$cle"
-    ) | Set-Content $fichier -Encoding ascii
-    Write-Host "Mots de passe AWS crees dans .env.aws (jamais dans Git)"
-}
 kubectl create namespace $ns --dry-run=client -o yaml | kubectl apply -f -
 kubectl create secret generic app-secrets -n $ns --from-env-file=$fichier --dry-run=client -o yaml | kubectl apply -f -
 

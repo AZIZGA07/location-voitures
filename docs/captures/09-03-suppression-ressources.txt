@@ -1,0 +1,37 @@
+$ eks\supprimer.ps1   (01/01/2027, cluster deploye par ArgoCD)
+debut : 15:51:05
+Updated context arn:aws:eks:us-east-1:<compte>:cluster/location-voitures in C:\Users\<utilisateur>\.kube\config
+application.argoproj.io "location-voitures" deleted from argocd namespace
+release "location-voitures" uninstalled
+No resources found
+namespace "traefik" deleted
+serviceaccount "traefik" deleted from traefik namespace
+clusterrole.rbac.authorization.k8s.io "traefik" deleted
+clusterrolebinding.rbac.authorization.k8s.io "traefik" deleted
+ingressclass.networking.k8s.io "traefik" deleted
+deployment.apps "traefik" deleted from traefik namespace
+service "traefik" deleted from traefik namespace
+2027-01-01 15:52:51  deleting EKS cluster "location-voitures"
+2027-01-01 15:52:52  will drain 0 unmanaged nodegroup(s) in cluster "location-voitures"
+2027-01-01 15:52:54  deleted 0 Fargate profile(s)
+2027-01-01 15:52:55  kubeconfig has been updated
+2027-01-01 15:52:55  cleaning up AWS load balancers created by Kubernetes objects of Kind Service, Ingress, or Gateway
+2027-01-01 15:52:59  
+2 sequential tasks: { delete nodegroup "noeuds", delete cluster control plane "location-voitures" 
+}
+2027-01-01 15:53:00  will delete stack "eksctl-location-voitures-nodegroup-noeuds"
+2027-01-01 16:02:56  will delete stack "eksctl-location-voitures-cluster"
+2027-01-01 16:06:42  all cluster resources were deleted
+Switched to context "docker-desktop".
+== Clusters EKS
+== Load Balancers
+== Instances EC2
+== Volumes EBS
+== Adresses IP fixes
+== NAT Gateways
+== Piles CloudFormation eksctl restantes
+== Depots ECR conserves
+location-voitures/auth-service	location-voitures/reservation-service	location-voitures/agent-service	location-voitures/discovery-service	location-voitures/vehicule-service	location-voitures/gateway-service	location-voitures/frontend
+fin : 16:07:13
+
+Listes vides ci-dessus : aucun cluster, load balancer, instance, volume, IP fixe, NAT ni pile CloudFormation. Les 7 depots ECR sont conserves.

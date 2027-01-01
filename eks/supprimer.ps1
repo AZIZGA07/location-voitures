@@ -10,6 +10,10 @@ $ns = 'location-voitures'
 
 aws eks update-kubeconfig --name $Nom --region $Region
 if ((kubectl config current-context) -like "*:cluster/$Nom") {
+    # 0. ArgoCD d'abord, sinon il recree ce qu'on supprime
+    if (kubectl get crd applications.argoproj.io --ignore-not-found -o name) {
+        kubectl delete application --all -n argocd
+    }
     # 1. Application puis disque de la base (sinon le volume EBS reste et se paie)
     helm uninstall location-voitures -n $ns --ignore-not-found --wait
     kubectl delete pvc --all -n $ns

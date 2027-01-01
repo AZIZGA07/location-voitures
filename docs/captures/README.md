@@ -56,7 +56,10 @@ Nommage : `<étape>-<numéro>-<sujet>.jpg`
 | `08-01-prometheus-cibles.png` | Prometheus : les 6 microservices UP |
 | `08-02-grafana-application.png` | Grafana : tableau de bord de l'application |
 | `08-03-grafana-cluster.png` | Grafana : ressources du cluster pour le namespace de l'application |
-
-## À prendre aux étapes suivantes
-
-- Alerte AWS Budgets
+| `07-02-argocd-application-eks.png` | ArgoCD sur EKS |
+| `08-01-prometheus-cibles-eks.png` | Prometheus sur EKS : 6 microservices UP |
+| `08-02-grafana-application-eks.png` | Grafana sur EKS : tableau de bord de l'application |
+| `08-03-grafana-cluster-eks.png` | Grafana sur EKS : ressources du cluster |
+| `09-01-aws-budgets.txt` | Alerte AWS Budgets de 10 $ |
+| `09-02-eks-argocd-monitoring.txt` | EKS : application déployée par ArgoCD, selfHeal, supervision |
+| `09-03-suppression-ressources.txt` | Suppression des ressources après la séance |

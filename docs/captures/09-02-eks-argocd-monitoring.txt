@@ -1,0 +1,40 @@
+﻿# Deploiement sur EKS par ArgoCD, le 01/01/2027
+
+$ argocd\installer.ps1 -Eks        puis        eks\tester.ps1
+page d'accueil 200, catalogue 200 (5 voitures), mauvais mot de passe 401, sans jeton 403,
+actuator depuis Internet 404, connexion admin 200, reservation 201, prix total 180.0
+
+$ kubectl get application -n argocd
+NAME                SYNC STATUS   HEALTH STATUS
+location-voitures   Synced        Healthy
+
+$ kubectl get pods -n location-voitures
+NAME                                   READY   STATUS        RESTARTS   AGE
+agent-service-6d66c9b468-z9wrr         1/1     Running       0          4m26s
+auth-service-746f67f654-ps94z          1/1     Running       0          4m26s
+discovery-service-89cd74cd6-lhk52      1/1     Running       0          4m26s
+frontend-6bfcb8498f-9nqsk              1/1     Terminating   0          11s
+frontend-6bfcb8498f-gdmrm              1/1     Terminating   0          11s
+frontend-6bfcb8498f-nsgcs              1/1     Running       0          4m26s
+gateway-service-5c6cb6756-hnd4s        1/1     Running       0          4m26s
+mysql-0                                1/1     Running       0          4m26s
+reservation-service-768c9bb848-728jp   1/1     Running       0          4m26s
+vehicule-service-844b57689d-b8xbd      1/1     Running       0          4m26s
+
+$ kubectl scale deployment frontend -n location-voitures --replicas=3    (15:45:53, modification faite a la main)
+deployment.apps/frontend scaled
+$ kubectl get deployment frontend   (environ 5 s plus tard) : replicas = 1  -> ArgoCD a remis la valeur ecrite dans Git
+
+$ kubectl get pods -n monitoring
+NAME                                                   READY   STATUS    RESTARTS   AGE
+monitoring-grafana-67b5974f88-8c7c5                    3/3     Running   0          5m20s
+monitoring-kube-prometheus-operator-79fc649986-v8tvm   1/1     Running   0          5m20s
+monitoring-kube-state-metrics-68f6687ff8-x8jbr         1/1     Running   0          5m20s
+monitoring-prometheus-node-exporter-442g2              1/1     Running   0          5m21s
+monitoring-prometheus-node-exporter-629tx              1/1     Running   0          5m21s
+prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running   0          5m17s
+
+$ kubectl get nodes
+NAME                             STATUS   ROLES    AGE   VERSION
+ip-192-168-27-125.ec2.internal   Ready    <none>   10m   v1.36.8-eks-5a71a98
+ip-192-168-38-59.ec2.internal    Ready    <none>   11m   v1.36.8-eks-5a71a98
